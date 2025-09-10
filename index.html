@@ -1,0 +1,1697 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>3D Printer Operator (필기) — 60문항 × 2세트 모의고사</title>
+<style>
+  :root{
+    --bg:#0b1220;--panel:#0f172a;--border:#1f2a44;--text:#e5e7eb;--muted:#94a3b8;
+    --accent:#22d3ee;--ok:#34d399;--warn:#f59e0b;--bad:#fb7185;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1000px 600px at 10% -20%, rgba(34,211,238,.12), transparent),var(--bg);
+       color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR","Apple SD Gothic Neo","맑은 고딕",sans-serif;line-height:1.55}
+  header{max-width:1100px;margin:0 auto;padding:28px 20px 12px}
+  h1{margin:0 0 8px;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.3px}
+  .sub{color:var(--muted)}
+  .toolbar{position:sticky;top:0;z-index:5;background:rgba(11,18,32,.8);backdrop-filter:blur(8px);
+           border-bottom:1px solid #172038}
+  .toolbar .inner{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1100px;margin:0 auto;padding:10px 20px}
+  .btn{appearance:none;border:none;border-radius:12px;padding:10px 14px;font-weight:800;color:#0b1220;background:var(--accent);cursor:pointer}
+  .btn.alt{background:#334155;color:#e5e7eb;font-weight:700;border:1px solid #475569}
+  .btn.ghost{background:transparent;color:var(--text);border:1px dashed #3b475f}
+  .btn.small{padding:6px 10px;border-radius:10px}
+  .status{margin-left:auto;font-size:14px;color:var(--muted)}
+  .wrap{max-width:1100px;margin:12px auto;padding:0 20px 40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .card{background:linear-gradient(180deg,rgba(16,24,39,.95),rgba(16,24,39,.85));border:1px solid var(--border);
+        border-radius:16px;padding:14px 12px}
+  .qhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .no{font-weight:900;color:var(--accent)}
+  .topic{margin-left:auto;color:#0b1220;background:rgba(34,211,238,.9);font-size:12px;padding:2px 8px;border-radius:999px;font-weight:800}
+  .question{font-weight:800;margin:6px 0 8px}
+  .choices{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .choices li{border:1px solid #223051;border-radius:12px;padding:8px;display:flex;gap:10px;align-items:flex-start;background:rgba(2,6,23,.6)}
+  .choices input{transform:translateY(2px)}
+  .explain{display:none;margin-top:8px;border:1px dashed #334155;padding:8px 10px;border-radius:10px;color:var(--muted)}
+  .explain .ans{color:var(--warn);font-weight:900}
+  .wrong .choices li.selected{border-color:var(--bad);background:rgba(255,0,0,.06)}
+  .correct .choices li.selected{border-color:var(--ok);background:rgba(0,255,180,.06)}
+  .footer{margin-top:18px;color:var(--muted);font-size:13px}
+  .pill{font-size:12px;color:#0b1220;background:#a7f3d0;padding:2px 8px;border-radius:999px;font-weight:800}
+  .panel{background:rgba(15,23,42,.8);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin:14px 0}
+  .hidden{display:none!important}
+  .score{font-weight:900}
+  .pass{color:var(--ok)} .fail{color:var(--bad)}
+  .info{color:var(--muted);font-size:13px}
+  .tag{font-size:11px;color:#0b1220;background:#f0abfc;padding:2px 8px;border-radius:999px;font-weight:800}
+  .headrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .select{padding:8px 10px;border-radius:10px;background:#0b1220;border:1px solid #334155;color:var(--text)}
+  .note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>3D프린터운용기능사 필기 대비 — 60문항 × 2세트</h1>
+  <p class="sub">기출 경향을 바탕으로 재구성한 <b>객관식 60문항</b>을 풉니다. <span class="pill">60점 이상</span>이면 합격으로 표시됩니다.<br/>정답 공개 없이 <b>오답만 재응시</b>가 가능하며, 세트A 완료 후 <b>세트B(다른 60문항)</b>로 이어집니다.</p>
+</header>
+
+<div class="toolbar">
+  <div class="inner">
+    <select id="setPicker" class="select">
+      <option value="A">세트 A (60문항)</option>
+      <option value="B" disabled>세트 B (60문항, A 완료 후 열림)</option>
+    </select>
+    <button class="btn small" id="btnScore">채점하기</button>
+    <button class="btn alt small" id="btnRetryWrong" disabled>오답만 다시 풀기</button>
+    <button class="btn ghost small" id="btnReset">전체 초기화</button>
+    <span class="status" id="status">진행: 0 / 60</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="result" class="panel hidden"></div>
+  <div class="panel info">
+    <div class="headrow">
+      <span class="tag">사용 안내</span>
+      <span class="note">모든 문항에 답한 뒤 <b>채점하기</b>를 누르면 점수와 합격/불합격이 표시됩니다(60점 기준). 정답은 즉시 공개하지 않으며, <b>오답만 다시 풀기</b>로 재도전할 수 있습니다.</span>
+    </div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+
+  <div class="footer">
+    <p>※ 본 자료는 공개된 기출의 출제 <b>영역과 핵심 개념</b>을 바탕으로 <u>새로 작성</u>한 변형 연습문항입니다. 실제 회차와 보기 구성은 다를 수 있습니다.</p>
+  </div>
+</div>
+
+<script>
+// ============ 데이터 ============
+// 각 항목: {no, topic, q, choices:[...], answer:0~3}
+const setA = [
+  {
+    "no": 1,
+    "topic": "G/M",
+    "q": "M851 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "단위: 인치",
+      "Linear Advance(K) 설정",
+      "Z 오프셋 설정",
+      "급속 이송(비가공 이동)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 2,
+    "topic": "G/M",
+    "q": "G21 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "필라멘트 교체(펌웨어 지원 시)",
+      "Linear Advance(K) 설정",
+      "단위: 인치",
+      "단위: 밀리미터"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 3,
+    "topic": "G/M",
+    "q": "G1 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "절대 좌표 모드",
+      "선형 보간 이송(가공/압출 이동)",
+      "단위: 인치",
+      "급속 이송(비가공 이동)"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 4,
+    "topic": "G/M",
+    "q": "M106 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "Flow(압출 배율) 설정",
+      "베드 메시 보정",
+      "파트 쿨링팬 켜기",
+      "PID 오토튠"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 5,
+    "topic": "G/M",
+    "q": "M107 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 끄기",
+      "급속 이송(비가공 이동)",
+      "증분(상대) 좌표 모드",
+      "홈(원점) 복귀"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 6,
+    "topic": "G/M",
+    "q": "G21 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "익스트루더 상대 모드",
+      "단위: 인치",
+      "절대 좌표 모드",
+      "단위: 밀리미터"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 7,
+    "topic": "G/M",
+    "q": "M83 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "증분(상대) 좌표 모드",
+      "모터 전원 해제",
+      "Z 오프셋 설정",
+      "익스트루더 상대 모드"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 8,
+    "topic": "G/M",
+    "q": "M106 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 켜기",
+      "단위: 인치",
+      "지연(대기)",
+      "모터 전원 해제"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 9,
+    "topic": "G/M",
+    "q": "M107 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 메시 보정",
+      "지연(대기)",
+      "Flow(압출 배율) 설정",
+      "파트 쿨링팬 끄기"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 10,
+    "topic": "G/M",
+    "q": "M900 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "절대 좌표 모드",
+      "지연(대기)",
+      "현재 위치를 좌표로 재지정",
+      "Linear Advance(K) 설정"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 11,
+    "topic": "G/M",
+    "q": "M109 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "홈(원점) 복귀",
+      "노즐 온도 설정(도달 대기)",
+      "PID 오토튠",
+      "익스트루더 상대 모드"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 12,
+    "topic": "G/M",
+    "q": "M303 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "증분(상대) 좌표 모드",
+      "필라멘트 교체(펌웨어 지원 시)",
+      "Flow(압출 배율) 설정",
+      "PID 오토튠"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 13,
+    "topic": "G/M",
+    "q": "M106 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 켜기",
+      "절대 좌표 모드",
+      "Linear Advance(K) 설정",
+      "홈(원점) 복귀"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 14,
+    "topic": "G/M",
+    "q": "M851 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "Flow(압출 배율) 설정",
+      "절대 좌표 모드",
+      "Z 오프셋 설정",
+      "파트 쿨링팬 켜기"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 15,
+    "topic": "G/M",
+    "q": "G1 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "노즐 온도 설정(대기 없음)",
+      "익스트루더 상대 모드",
+      "현재 위치를 좌표로 재지정",
+      "선형 보간 이송(가공/압출 이동)"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 16,
+    "topic": "G/M",
+    "q": "G29 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 온도 설정(도달 대기)",
+      "PID 오토튠",
+      "베드 메시 보정",
+      "노즐 온도 설정(대기 없음)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 17,
+    "topic": "G/M",
+    "q": "G21 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "단위: 밀리미터",
+      "증분(상대) 좌표 모드",
+      "파트 쿨링팬 끄기",
+      "Linear Advance(K) 설정"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 18,
+    "topic": "G/M",
+    "q": "M107 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 끄기",
+      "절대 좌표 모드",
+      "익스트루더 상대 모드",
+      "모터 전원 해제"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 19,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합",
+      "ASA: 야외 내후성이 약하다",
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "HIPS: 용해용 서포트로 쓸 수 없다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 20,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "PLA: 저취·저온 출력, 냉각이 품질에 중요",
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 21,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합",
+      "PVA: 열에 매우 강하고 용해되지 않는다",
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "ABS: 수축이 거의 없어 워프가 드물다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 22,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "ASA: 야외 내후성이 약하다",
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "ABS: 수축과 워핑이 크므로 환기 및 밀폐 챔버가 유리"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 23,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PLA: 저취·저온 출력, 냉각이 품질에 중요",
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "ASA: 야외 내후성이 약하다",
+      "HIPS: 용해용 서포트로 쓸 수 없다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 24,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PC: 고온 출력·수축, 챔버가 유리",
+      "ABS: 수축이 거의 없어 워프가 드물다",
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 25,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)",
+      "PLA: 저취·저온 출력, 냉각이 품질에 중요",
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "ABS: 수축이 거의 없어 워프가 드물다"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 26,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "Nylon: 흡습성이 높아 건조가 중요",
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 27,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)",
+      "ASA: 야외 내후성이 약하다",
+      "PLA: 저취·저온 출력, 냉각이 품질에 중요",
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 28,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "ABS: 수축이 거의 없어 워프가 드물다",
+      "PVA: 물에 용해되는 서포트용으로 자주 사용",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 29,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)",
+      "PC: 저온에서도 쉽게 출력된다",
+      "Nylon: 흡습성이 높아 건조가 중요",
+      "PVA: 열에 매우 강하고 용해되지 않는다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 30,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PLA: 저취·저온 출력, 냉각이 품질에 중요",
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "ASA: 야외 내후성이 약하다",
+      "PC: 저온에서도 쉽게 출력된다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 31,
+    "topic": "공정",
+    "q": "MJF 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "금속을 용탕으로 주조한다",
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "분말층에 레이저를 스캔하여 융접",
+      "액체 바인더로 분말을 접착한 뒤 소결/경화"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 32,
+    "topic": "공정",
+    "q": "FDM 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "레이저로 광경화성 수지를 선택 경화",
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "광학 스캐너로 메쉬를 생성한다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 33,
+    "topic": "공정",
+    "q": "FDM 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "시트를 절단·접착하여 적층",
+      "분말층에 레이저를 스캔하여 융접",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "프로젝터로 한 층 전체를 투사·경화"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 34,
+    "topic": "공정",
+    "q": "FDM 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "분말층에 레이저를 스캔하여 융접",
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "액체 바인더로 분말을 접착한 뒤 소결/경화"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 35,
+    "topic": "공정",
+    "q": "SLA 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "전해도금으로 3D 형상을 만든다",
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "광학 스캐너로 메쉬를 생성한다",
+      "레이저로 광경화성 수지를 선택 경화"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 36,
+    "topic": "공정",
+    "q": "DLP 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "광학 스캐너로 메쉬를 생성한다",
+      "프로젝터로 한 층 전체를 투사·경화",
+      "레이저로 광경화성 수지를 선택 경화",
+      "흡광제/퓨징제 분사 후 열로 융합"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 37,
+    "topic": "공정",
+    "q": "DLP 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "절삭으로 층을 깎아내며 형성한다",
+      "금속을 용탕으로 주조한다",
+      "프로젝터로 한 층 전체를 투사·경화",
+      "전해도금으로 3D 형상을 만든다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 38,
+    "topic": "공정",
+    "q": "MJF 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "액체 바인더로 분말을 접착한 뒤 소결/경화",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "레이저로 광경화성 수지를 선택 경화"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 39,
+    "topic": "공정",
+    "q": "DLP 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "시트를 절단·접착하여 적층",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "분말층에 레이저를 스캔하여 융접",
+      "프로젝터로 한 층 전체를 투사·경화"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 40,
+    "topic": "공정",
+    "q": "MJF 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "금속을 용탕으로 주조한다",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "시트를 절단·접착하여 적층"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 41,
+    "topic": "슬라이서",
+    "q": "첫 레이어 부착 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "인필 100%",
+      "노즐 온도 낮추기",
+      "팬 100% 고정",
+      "베드 레벨 조정 및 Z오프셋 보정"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 42,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "인필 5%로 감소",
+      "탑 레이어 수/두께 증가",
+      "벽 0",
+      "팬 0%"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 43,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "팬 0%",
+      "벽 0",
+      "인필 5%로 감소",
+      "탑 레이어 수/두께 증가"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 44,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "팬 0%",
+      "인필 5%로 감소",
+      "벽 0",
+      "탑 레이어 수/두께 증가"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 45,
+    "topic": "슬라이서",
+    "q": "워핑 억제을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "가속 증가",
+      "베드 가열·브림/라프트·챔버 활용",
+      "노즐 지름 증가",
+      "팬 100%"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 46,
+    "topic": "슬라이서",
+    "q": "강도 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "탑/바텀 0",
+      "라인 폭 축소",
+      "벽(퍼리미터) 수/두께 증가",
+      "리트랙션 증가"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 47,
+    "topic": "슬라이서",
+    "q": "표면 매끈(외벽 품질)을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "온도 무조건 상승",
+      "인필만 증가",
+      "외벽 속도 낮추기·레이어 높이 감소",
+      "가속/저크 증가"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 48,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "인필 5%로 감소",
+      "탑 레이어 수/두께 증가",
+      "팬 0%",
+      "벽 0"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 49,
+    "topic": "슬라이서",
+    "q": "첫 레이어 부착 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "베드 레벨 조정 및 Z오프셋 보정",
+      "인필 100%",
+      "팬 100% 고정",
+      "노즐 온도 낮추기"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 50,
+    "topic": "슬라이서",
+    "q": "첫 레이어 부착 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "팬 100% 고정",
+      "노즐 온도 낮추기",
+      "베드 레벨 조정 및 Z오프셋 보정",
+      "인필 100%"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 51,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "인필 5%로 감소",
+      "벽 0",
+      "탑 레이어 수/두께 증가",
+      "팬 0%"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 52,
+    "topic": "슬라이서",
+    "q": "브릿지 처짐 감소을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "냉각 강화/속도 조절/브릿지 전용 파라미터",
+      "리트랙션 0만 쓰기",
+      "온도 크게 올리기",
+      "벽 두께 감소"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 53,
+    "topic": "계산",
+    "q": "높이 50mm 모델을 레이어 두께 0.25mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "200개",
+      "202개",
+      "201개",
+      "198개"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 54,
+    "topic": "계산",
+    "q": "높이 80mm 모델을 레이어 두께 0.15mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "531개",
+      "532개",
+      "533개",
+      "535개"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 55,
+    "topic": "계산",
+    "q": "반지름 5mm, 높이 10mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "785.4mm³",
+      "863.9mm³",
+      "1021.0mm³",
+      "942.5mm³"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 56,
+    "topic": "계산",
+    "q": "높이 25mm 모델을 레이어 두께 0.2mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "125개",
+      "123개",
+      "115개",
+      "127개"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 57,
+    "topic": "계산",
+    "q": "반지름 15mm, 높이 20mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "11309.8mm³",
+      "14137.2mm³",
+      "12723.5mm³",
+      "16964.6mm³"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 58,
+    "topic": "계산",
+    "q": "높이 25mm 모델을 레이어 두께 0.15mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "167개",
+      "169개",
+      "165개",
+      "177개"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 59,
+    "topic": "계산",
+    "q": "반지름 5mm, 높이 30mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "2356.2mm³",
+      "2827.4mm³",
+      "1885.0mm³",
+      "2120.6mm³"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 60,
+    "topic": "계산",
+    "q": "높이 50mm 모델을 레이어 두께 0.25mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "202개",
+      "200개",
+      "198개",
+      "190개"
+    ],
+    "answer": 1
+  }
+];
+
+// 세트B: 다른 60문항 (개념·보기 변형)
+const setB = [
+  {
+    "no": 1,
+    "topic": "G/M",
+    "q": "G90 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "EEPROM에 설정 저장",
+      "절대 좌표 모드",
+      "베드 온도 설정(대기 없음)",
+      "모터 전원 해제"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 2,
+    "topic": "G/M",
+    "q": "M109 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "노즐 온도 설정(도달 대기)",
+      "필라멘트 교체(펌웨어 지원 시)",
+      "Z 오프셋 설정",
+      "파트 쿨링팬 끄기"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 3,
+    "topic": "G/M",
+    "q": "G20 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "단위: 밀리미터",
+      "지연(대기)",
+      "단위: 인치",
+      "Flow(압출 배율) 설정"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 4,
+    "topic": "G/M",
+    "q": "M851 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 끄기",
+      "현재 위치를 좌표로 재지정",
+      "Z 오프셋 설정",
+      "익스트루더 절대 모드"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 5,
+    "topic": "G/M",
+    "q": "G92 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "단위: 밀리미터",
+      "노즐 온도 설정(도달 대기)",
+      "파트 쿨링팬 켜기",
+      "현재 위치를 좌표로 재지정"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 6,
+    "topic": "G/M",
+    "q": "M107 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 끄기",
+      "베드 온도 설정(도달 대기)",
+      "파트 쿨링팬 켜기",
+      "지연(대기)"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 7,
+    "topic": "G/M",
+    "q": "G20 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 메시 보정",
+      "베드 온도 설정(대기 없음)",
+      "파트 쿨링팬 끄기",
+      "단위: 인치"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 8,
+    "topic": "G/M",
+    "q": "G29 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "EEPROM에 설정 저장",
+      "노즐 온도 설정(대기 없음)",
+      "필라멘트 교체(펌웨어 지원 시)",
+      "베드 메시 보정"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 9,
+    "topic": "G/M",
+    "q": "M140 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 온도 설정(대기 없음)",
+      "Linear Advance(K) 설정",
+      "지연(대기)",
+      "파트 쿨링팬 끄기"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 10,
+    "topic": "G/M",
+    "q": "G92 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 메시 보정",
+      "홈(원점) 복귀",
+      "단위: 인치",
+      "현재 위치를 좌표로 재지정"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 11,
+    "topic": "G/M",
+    "q": "G0 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "베드 온도 설정(도달 대기)",
+      "현재 위치를 좌표로 재지정",
+      "급속 이송(비가공 이동)",
+      "EEPROM에 설정 저장"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 12,
+    "topic": "G/M",
+    "q": "M600 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "Z 오프셋 설정",
+      "단위: 인치",
+      "필라멘트 교체(펌웨어 지원 시)",
+      "베드 온도 설정(대기 없음)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 13,
+    "topic": "G/M",
+    "q": "M84 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "모터 전원 해제",
+      "노즐 온도 설정(도달 대기)",
+      "베드 온도 설정(대기 없음)",
+      "노즐 온도 설정(대기 없음)"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 14,
+    "topic": "G/M",
+    "q": "M303 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "파트 쿨링팬 켜기",
+      "베드 온도 설정(도달 대기)",
+      "EEPROM에 설정 저장",
+      "PID 오토튠"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 15,
+    "topic": "G/M",
+    "q": "M83 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "EEPROM에 설정 저장",
+      "현재 위치를 좌표로 재지정",
+      "익스트루더 상대 모드",
+      "파트 쿨링팬 켜기"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 16,
+    "topic": "G/M",
+    "q": "M600 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "모터 전원 해제",
+      "베드 온도 설정(대기 없음)",
+      "PID 오토튠",
+      "필라멘트 교체(펌웨어 지원 시)"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 17,
+    "topic": "G/M",
+    "q": "M83 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "PID 오토튠",
+      "베드 온도 설정(도달 대기)",
+      "익스트루더 상대 모드",
+      "파트 쿨링팬 켜기"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 18,
+    "topic": "G/M",
+    "q": "G4 코드의 기능으로 옳은 것은?",
+    "choices": [
+      "지연(대기)",
+      "노즐 온도 설정(도달 대기)",
+      "현재 위치를 좌표로 재지정",
+      "익스트루더 절대 모드"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 19,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "PVA: 물에 용해되는 서포트용으로 자주 사용",
+      "ASA: 야외 내후성이 약하다",
+      "PVA: 열에 매우 강하고 용해되지 않는다"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 20,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "ASA: 야외 내후성이 약하다",
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 21,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PVA: 열에 매우 강하고 용해되지 않는다",
+      "PVA: 물에 용해되는 서포트용으로 자주 사용",
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "Nylon: 흡습성이 낮아 건조 불필요"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 22,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "ASA: 야외 내후성이 약하다",
+      "Nylon: 흡습성이 높아 건조가 중요",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 23,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PVA: 열에 매우 강하고 용해되지 않는다",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)",
+      "HIPS: 리모네ン에 용해되어 듀얼 서포트로 활용",
+      "ABS: 수축이 거의 없어 워프가 드물다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 24,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "PC: 저온에서도 쉽게 출력된다",
+      "ASA: 야외 내후성이 약하다",
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 25,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "Nylon: 흡습성이 낮아 건조 불필요",
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "TPU: 유연재료로 느린 속도와 작은 리트랙션 권장",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 26,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "PETG: PLA보다 항상 브릿지 성능이 나쁘다(항상은 아님)",
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합",
+      "Nylon: 흡습성이 낮아 건조 불필요"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 27,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "PETG: PLA보다 내열·인성이 높고 끈적임으로 스트링 주의",
+      "PVA: 열에 매우 강하고 용해되지 않는다",
+      "HIPS: 용해용 서포트로 쓸 수 없다"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 28,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "TPU: 높은 속도와 큰 리트랙션이 일반적이다",
+      "Nylon: 흡습성이 높아 건조가 중요",
+      "PVA: 열에 매우 강하고 용해되지 않는다",
+      "ABS: 수축이 거의 없어 워프가 드물다"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 29,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PC: 저온에서도 쉽게 출력된다",
+      "HIPS: 용해용 서포트로 쓸 수 없다",
+      "Nylon: 흡습성이 높아 건조가 중요",
+      "Nylon: 흡습성이 낮아 건조 불필요"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 30,
+    "topic": "재료",
+    "q": "다음 중 소재 특성 설명으로 옳은 것을 고르세요.",
+    "choices": [
+      "PLA: 아세톤 베이퍼로 쉽게 매끈해진다",
+      "ASA: ABS 대비 자외선 내성이 높아 야외 적합",
+      "ASA: 야외 내후성이 약하다",
+      "Nylon: 흡습성이 낮아 건조 불필요"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 31,
+    "topic": "공정",
+    "q": "FDM 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "액적(잉크젯) 형태로 재료를 분사·경화",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "레이저로 광경화성 수지를 선택 경화",
+      "흡광제/퓨징제 분사 후 열로 융합"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 32,
+    "topic": "공정",
+    "q": "SLS 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "시트를 절단·접착하여 적층",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "분말층에 레이저를 스캔하여 융접",
+      "액적(잉크젯) 형태로 재료를 분사·경화"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 33,
+    "topic": "공정",
+    "q": "Binder Jetting 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "프로젝터로 한 층 전체를 투사·경화",
+      "액적(잉크젯) 형태로 재료를 분사·경화",
+      "액체 바인더로 분말을 접착한 뒤 소결/경화",
+      "광학 스캐너로 메쉬를 생성한다"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 34,
+    "topic": "공정",
+    "q": "Material Jetting 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "액적(잉크젯) 형태로 재료를 분사·경화",
+      "광학 스캐너로 메쉬를 생성한다",
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "절삭으로 층을 깎아내며 형성한다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 35,
+    "topic": "공정",
+    "q": "DLP 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "광학 스캐너로 메쉬를 생성한다",
+      "프로젝터로 한 층 전체를 투사·경화",
+      "액적(잉크젯) 형태로 재료를 분사·경화",
+      "흡광제/퓨징제 분사 후 열로 융합"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 36,
+    "topic": "공정",
+    "q": "Binder Jetting 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "절삭으로 층을 깎아내며 형성한다",
+      "분말층에 레이저를 스캔하여 융접",
+      "액체 바인더로 분말을 접착한 뒤 소결/경화",
+      "시트를 절단·접착하여 적층"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 37,
+    "topic": "공정",
+    "q": "SLA 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "액체 바인더로 분말을 접착한 뒤 소결/경화",
+      "분말층에 레이저를 스캔하여 융접",
+      "시트를 절단·접착하여 적층",
+      "레이저로 광경화성 수지를 선택 경화"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 38,
+    "topic": "공정",
+    "q": "SLS 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "분말층에 레이저를 스캔하여 융접",
+      "절삭으로 층을 깎아내며 형성한다",
+      "전해도금으로 3D 형상을 만든다",
+      "광학 스캐너로 메쉬를 생성한다"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 39,
+    "topic": "공정",
+    "q": "FDM 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "가열된 노즐로 필라멘트를 압출하여 적층",
+      "액적(잉크젯) 형태로 재료를 분사·경화",
+      "금속을 용탕으로 주조한다",
+      "시트를 절단·접착하여 적층"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 40,
+    "topic": "공정",
+    "q": "MJF 방식의 설명으로 옳은 것은?",
+    "choices": [
+      "흡광제/퓨징제 분사 후 열로 융합",
+      "금속을 용탕으로 주조한다",
+      "절삭으로 층을 깎아내며 형성한다",
+      "가열된 노즐로 필라멘트를 압출하여 적층"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 41,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "팬 0%",
+      "탑 레이어 수/두께 증가",
+      "인필 5%로 감소",
+      "벽 0"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 42,
+    "topic": "슬라이서",
+    "q": "표면 매끈(외벽 품질)을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "외벽 속도 낮추기·레이어 높이 감소",
+      "인필만 증가",
+      "온도 무조건 상승",
+      "가속/저크 증가"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 43,
+    "topic": "슬라이서",
+    "q": "워핑 억제을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "베드 가열·브림/라프트·챔버 활용",
+      "가속 증가",
+      "팬 100%",
+      "노즐 지름 증가"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 44,
+    "topic": "슬라이서",
+    "q": "표면 매끈(외벽 품질)을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "인필만 증가",
+      "가속/저크 증가",
+      "온도 무조건 상승",
+      "외벽 속도 낮추기·레이어 높이 감소"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 45,
+    "topic": "슬라이서",
+    "q": "탑면 빈틈 해결을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "벽 0",
+      "인필 5%로 감소",
+      "팬 0%",
+      "탑 레이어 수/두께 증가"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 46,
+    "topic": "슬라이서",
+    "q": "표면 매끈(외벽 품질)을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "가속/저크 증가",
+      "인필만 증가",
+      "온도 무조건 상승",
+      "외벽 속도 낮추기·레이어 높이 감소"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 47,
+    "topic": "슬라이서",
+    "q": "워핑 억제을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "베드 가열·브림/라프트·챔버 활용",
+      "팬 100%",
+      "노즐 지름 증가",
+      "가속 증가"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 48,
+    "topic": "슬라이서",
+    "q": "강도 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "라인 폭 축소",
+      "탑/바텀 0",
+      "리트랙션 증가",
+      "벽(퍼리미터) 수/두께 증가"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 49,
+    "topic": "슬라이서",
+    "q": "워핑 억제을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "노즐 지름 증가",
+      "가속 증가",
+      "팬 100%",
+      "베드 가열·브림/라프트·챔버 활용"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 50,
+    "topic": "슬라이서",
+    "q": "강도 향상을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "리트랙션 증가",
+      "라인 폭 축소",
+      "탑/바텀 0",
+      "벽(퍼리미터) 수/두께 증가"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 51,
+    "topic": "슬라이서",
+    "q": "스트링 감소을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "속도 극감",
+      "리트랙션 최적화·이동 경로 내부 유도(Combing)",
+      "팬 0%",
+      "온도 크게 상승"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 52,
+    "topic": "슬라이서",
+    "q": "브릿지 처짐 감소을(를) 위한 설정으로 가장 적절한 것은?",
+    "choices": [
+      "벽 두께 감소",
+      "리트랙션 0만 쓰기",
+      "냉각 강화/속도 조절/브릿지 전용 파라미터",
+      "온도 크게 올리기"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 53,
+    "topic": "계산",
+    "q": "높이 80mm 모델을 레이어 두께 0.25mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "320개",
+      "310개",
+      "322개",
+      "318개"
+    ],
+    "answer": 0
+  },
+  {
+    "no": 54,
+    "topic": "계산",
+    "q": "반지름 5mm, 높이 30mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "2120.6mm³",
+      "1885.0mm³",
+      "2356.2mm³",
+      "2827.4mm³"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 55,
+    "topic": "계산",
+    "q": "반지름 10mm, 높이 10mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "2513.3mm³",
+      "2827.4mm³",
+      "3141.6mm³",
+      "3769.9mm³"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 56,
+    "topic": "계산",
+    "q": "반지름 10mm, 높이 10mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "4084.1mm³",
+      "2827.4mm³",
+      "3141.6mm³",
+      "3769.9mm³"
+    ],
+    "answer": 2
+  },
+  {
+    "no": 57,
+    "topic": "계산",
+    "q": "높이 40mm 모델을 레이어 두께 0.2mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "202개",
+      "200개",
+      "205개",
+      "198개"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 58,
+    "topic": "계산",
+    "q": "높이 20mm 모델을 레이어 두께 0.25mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "82개",
+      "78개",
+      "70개",
+      "80개"
+    ],
+    "answer": 3
+  },
+  {
+    "no": 59,
+    "topic": "계산",
+    "q": "반지름 10mm, 높이 20mm인 원기둥의 부피는?(π≈3.1416)",
+    "choices": [
+      "5026.6mm³",
+      "6283.2mm³",
+      "5654.9mm³",
+      "8168.2mm³"
+    ],
+    "answer": 1
+  },
+  {
+    "no": 60,
+    "topic": "계산",
+    "q": "높이 25mm 모델을 레이어 두께 0.2mm로 슬라이스하면 레이어 수는?",
+    "choices": [
+      "125개",
+      "123개",
+      "127개",
+      "124개"
+    ],
+    "answer": 0
+  }
+];
+
+// ============ 상태 ============
+let currentSetKey = 'A';
+let questions = JSON.parse(JSON.stringify(setA)); // deep copy
+let answers = {}; // {index: choiceIndex}
+let filteredIndices = null; // for retry wrong mode
+
+// ============ 렌더링 ============
+const grid = document.getElementById('grid');
+const resultBox = document.getElementById('result');
+const statusEl = document.getElementById('status');
+const setPicker = document.getElementById('setPicker');
+const btnScore = document.getElementById('btnScore');
+const btnRetryWrong = document.getElementById('btnRetryWrong');
+const btnReset = document.getElementById('btnReset');
+
+function render(indices=null){
+  const idxs = indices ?? questions.map((_,i)=>i);
+  grid.innerHTML = idxs.map(i => {
+    const item = questions[i];
+    const selected = (i in answers) ? answers[i] : -1;
+    return `
+      <article class="card" data-idx="${i}">
+        <div class="qhead">
+          <span class="no">Q${String(i+1).padStart(2,'0')}</span>
+          <span class="topic">${item.topic}</span>
+        </div>
+        <div class="question">${item.q}</div>
+        <ul class="choices">
+          ${item.choices.map((c,ci)=>`
+            <li class="${selected===ci?'selected':''}">
+              <label>
+                <input type="radio" name="q${i}" ${selected===ci?'checked':''} value="${ci}">
+                <span>${String.fromCharCode(65+ci)}. ${c}</span>
+              </label>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="explain"></div>
+      </article>
+    `;
+  }).join('');
+  attachChoiceHandlers();
+  updateStatus();
+}
+function attachChoiceHandlers(){
+  grid.querySelectorAll('input[type=radio]').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const name = e.target.getAttribute('name'); // q{idx}
+      const idx = parseInt(name.slice(1),10);
+      const val = parseInt(e.target.value,10);
+      answers[idx] = val;
+      // toggle selected styling
+      e.target.closest('.choices').querySelectorAll('li').forEach(li=>li.classList.remove('selected'));
+      e.target.closest('li').classList.add('selected');
+      updateStatus();
+    });
+  });
+}
+function updateStatus(){
+  const answered = Object.keys(answers).length;
+  statusEl.textContent = `진행: ${answered} / 60`;
+}
+
+// ============ 채점 ============
+function score(){
+  // ensure all answered
+  const unanswered = [];
+  questions.forEach((_,i)=>{ if(!(i in answers)) unanswered.push(i); });
+  if(unanswered.length>0){
+    alert(`아직 ${unanswered.length}문항이 남았습니다. (첫 번째 미응답: Q${(unanswered[0]+1)})`);
+    return null;
+  }
+  let correct=0;
+  let wrongIdx=[];
+  questions.forEach((q,i)=>{
+    if(answers[i]===q.answer){ correct++; }
+    else { wrongIdx.push(i); }
+  });
+  const percent = Math.round((correct/60)*100);
+  const pass = percent>=60; // 60점 이상 합격
+  // 결과 표시
+  resultBox.classList.remove('hidden');
+  resultBox.innerHTML = `
+    <div class="headrow">
+      <span class="tag">채점 결과</span>
+      <div class="score">${correct} / 60 정답 (${percent}점)</div>
+      <div class="${pass?'pass':'fail'}" style="font-weight:900;margin-left:auto">${pass?'합격 🎉':'불합격'}</div>
+    </div>
+    <div class="info">※ 합격 기준: 총점 <b>60점 이상</b> (정답 36문항 이상)</div>
+  `;
+  // 오답 다시 풀기 활성화
+  btnRetryWrong.disabled = wrongIdx.length===0;
+  filteredIndices = wrongIdx.length ? wrongIdx : null;
+  // 카드 스타일 업데이트(정답은 비공개, 선택 상태만 표시)
+  grid.querySelectorAll('.card').forEach(card=>card.classList.remove('correct','wrong'));
+  questions.forEach((q,i)=>{
+    const card = grid.querySelector(`.card[data-idx="${i}"]`);
+    const cls = (answers[i]===q.answer)?'correct':'wrong';
+    card.classList.add(cls);
+  });
+  // 세트B 오픈
+  if(currentSetKey==='A'){
+    setPicker.options[1].disabled=false;
+  }
+  return {correct,percent,wrongIdx,pass};
+}
+
+// 오답만 다시 풀기
+function retryWrong(){
+  if(!filteredIndices || filteredIndices.length===0){
+    alert("오답 문항이 없습니다.");
+    return;
+  }
+  // 오답 문항의 선택을 초기화
+  filteredIndices.forEach(i=>{ delete answers[i]; });
+  render(filteredIndices);
+  resultBox.classList.add('hidden');
+  btnRetryWrong.disabled = true;
+}
+
+// 전체 초기화
+function resetAll(){
+  answers = {};
+  filteredIndices = null;
+  resultBox.classList.add('hidden');
+  grid.querySelectorAll('.card').forEach(c=>c.classList.remove('correct','wrong'));
+  render();
+}
+
+// 세트 전환
+function switchSet(key){
+  currentSetKey = key;
+  questions = JSON.parse(JSON.stringify(key==='A'?setA:setB));
+  answers = {};
+  filteredIndices = null;
+  resultBox.classList.add('hidden');
+  btnRetryWrong.disabled=true;
+  render();
+}
+
+btnScore.addEventListener('click', ()=>score());
+btnRetryWrong.addEventListener('click', ()=>retryWrong());
+btnReset.addEventListener('click', ()=>resetAll());
+setPicker.addEventListener('change', e=>{
+  const v = e.target.value;
+  if(v==='B' && e.target.options[1].disabled){
+    alert("세트 A를 먼저 완료(모든 문항 응답 후 채점)하세요.");
+    setPicker.value='A';
+    return;
+  }
+  switchSet(v);
+});
+
+// 최초 렌더
+render();
+</script>
+</body>
+</html>
